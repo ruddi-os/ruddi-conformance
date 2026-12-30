@@ -1,0 +1,49 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+format = 1
+id = "special-domains"
+title = "Special domains that stop clients from bypassing the filter"
+description = """
+RuDDI answers these itself (plan 5.1 step 3), so devices keep using it:
+the Firefox DoH canary and iCloud Private Relay get NXDOMAIN, and DDR's
+resolver.arpa gets no data (RuDDI offers no encrypted DNS in v1).
+"""
+tags = ["special-domains"]
+spec = ["plan 5.1 step 3", "RFC 9462"]
+requires = ["special-domains"]
+
+[defaults]
+compare = ["verdict", "rcode", "upstream"]
+
+[[case]]
+id = "doh-canary"
+qname = "use-application-dns.net."
+expect = { verdict = ["nxdomain", "blocked"], rcode = "NXDOMAIN", upstream = "none" }
+
+[[case]]
+id = "doh-canary-aaaa"
+qname = "use-application-dns.net."
+qtype = "AAAA"
+expect = { rcode = "NXDOMAIN", upstream = "none" }
+
+[[case]]
+id = "private-relay-mask"
+qname = "mask.icloud.com."
+expect = { rcode = "NXDOMAIN", upstream = "none" }
+
+[[case]]
+id = "private-relay-mask-h2"
+qname = "mask-h2.icloud.com."
+expect = { rcode = "NXDOMAIN", upstream = "none" }
+
+[[case]]
+id = "other-icloud-name"
+qname = "www.icloud.com."
+description = "Only the relay names are special; the rest of icloud.com is normal."
+expect = { verdict = "forwarded" }
+
+[[case]]
+id = "ddr-svcb"
+qname = "_dns.resolver.arpa."
+qtype = "SVCB"
+description = "resolver.arpa is never forwarded (RFC 9462); without encrypted DNS there is no data."
+expect = { verdict = ["nodata", "nxdomain", "blocked"], answer = [], upstream = "none" }

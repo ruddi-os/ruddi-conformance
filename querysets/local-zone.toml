@@ -1,0 +1,43 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+format = 1
+id = "local-zone"
+title = "Local records under home.arpa, with automatic PTR"
+description = """
+Every target is configured with the same local records (env/README.md lists
+them): nas.home.arpa A 192.168.1.10, printer.home.arpa A 192.168.1.20 and
+files.home.arpa CNAME nas.home.arpa. RuDDI creates PTR records for local
+A records automatically (plan 5.1 step 5).
+"""
+tags = ["local-zone"]
+spec = ["plan 5.1 step 5 (local zone, auto-PTR, home.arpa)"]
+requires = ["local-zone"]
+
+[defaults]
+compare = ["verdict", "rcode", "answer", "upstream"]
+
+[[case]]
+id = "a"
+qname = "nas.home.arpa."
+expect = { rcode = "NOERROR", answer = ["nas.home.arpa. A 192.168.1.10"], upstream = "none" }
+
+[[case]]
+id = "second-a"
+qname = "printer.home.arpa."
+expect = { answer = ["A 192.168.1.20"], upstream = "none" }
+
+[[case]]
+id = "cname"
+qname = "files.home.arpa."
+expect = { answer = ["files.home.arpa. CNAME nas.home.arpa.", "nas.home.arpa. A 192.168.1.10"] }
+
+[[case]]
+id = "auto-ptr"
+qname = "10.1.168.192.in-addr.arpa."
+qtype = "PTR"
+expect = { answer = ["PTR nas.home.arpa."], upstream = "none" }
+
+[[case]]
+id = "missing-name"
+qname = "nothing-here.home.arpa."
+description = "A name in the local zone that has no record is NXDOMAIN, not forwarded."
+expect = { rcode = "NXDOMAIN", upstream = "none" }

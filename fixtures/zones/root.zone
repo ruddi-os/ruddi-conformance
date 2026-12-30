@@ -1,0 +1,9 @@
+; SPDX-License-Identifier: AGPL-3.0-or-later
+; The root of the fixture internet. Any name no other fixture zone serves ends
+; here as NXDOMAIN, except the single-label names below, which exist on purpose:
+; if a target forwards a dotless name, it gets a real-looking answer and the
+; leak shows up as verdict `forwarded`.
+$TTL 3600
+@        IN SOA a.root-servers.harness.fixture. hostmaster.harness.fixture. 2026122001 1800 900 604800 3600
+printer  IN A   11.53.0.77
+nas      IN A   11.53.0.78

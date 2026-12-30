@@ -1,0 +1,5 @@
+; SPDX-License-Identifier: AGPL-3.0-or-later
+$TTL 60
+@     IN SOA ns.cdn.fixture. hostmaster.cdn.fixture. 2026122001 3600 600 86400 30
+edge  IN A    11.53.1.20
+edge  IN AAAA 2a0f:53:1::20

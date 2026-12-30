@@ -1,0 +1,19 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+format = 1
+id = "allowlist"
+title = "Allowlist beats blocklist"
+description = "allowed.blocked.fixture is on both fixtures/lists/domains.txt and fixtures/lists/allow.txt."
+tags = ["blocking"]
+spec = ["plan 5.1 step 4 (allowlist before denylist and lists)"]
+requires = ["blocklist", "allowlist"]
+
+[[case]]
+id = "allowed-a"
+qname = "allowed.blocked.fixture."
+expect = { verdict = "forwarded", answer = ["A 11.53.2.13"] }
+
+[[case]]
+id = "allowed-aaaa"
+qname = "allowed.blocked.fixture."
+qtype = "AAAA"
+expect = { verdict = "forwarded" }

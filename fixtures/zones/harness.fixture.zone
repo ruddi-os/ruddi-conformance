@@ -1,0 +1,16 @@
+; SPDX-License-Identifier: AGPL-3.0-or-later
+; Names the harness itself uses. `ready` answers readiness probes.
+; drop/servfail/refused/slow subtrees get the behaviours in fixture.toml.
+$TTL 300
+@        IN SOA ns.harness.fixture. hostmaster.harness.fixture. 2026122001 3600 600 86400 60
+@        IN NS  ns
+ns       IN A   10.53.0.2
+ready    IN A   11.53.0.53
+drop     IN A   11.53.0.54
+servfail IN A   11.53.0.55
+refused  IN A   11.53.0.56
+slow     IN A   11.53.0.57
+*.drop     IN A 11.53.0.54
+*.servfail IN A 11.53.0.55
+*.refused  IN A 11.53.0.56
+*.slow     IN A 11.53.0.57

@@ -1,0 +1,43 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+format = 1
+id = "edns"
+title = "EDNS: client subnet privacy and the upstream's AD bit"
+description = """
+RuDDI strips EDNS Client Subnet before forwarding (plan 5.1 step 8, privacy
+default) and records the upstream's DNSSEC status from the AD bit in v1
+(plan 5.1 step 12). The fixture marks secure.fixture as secure.
+"""
+tags = ["edns", "dnssec"]
+spec = ["plan 5.1 steps 8 and 12", "RFC 7871", "RFC 6840 section 5.7"]
+
+[defaults]
+compare = ["verdict", "rcode", "flags.ad"]
+
+[[case]]
+id = "ecs-stripped"
+qname = "{nonce}.wild.example.fixture."
+ecs = "198.51.100.0/24"
+requires = ["ecs-strip"]
+compare = ["verdict", "upstream"]
+expect = { verdict = "forwarded", upstream = "forwarded", upstream_ecs = false }
+
+[[case]]
+id = "ad-with-do"
+qname = "www.secure.fixture."
+do = true
+requires = ["ad-passthrough"]
+expect = { verdict = "forwarded", flags = { ad = true } }
+
+[[case]]
+id = "ad-requested"
+qname = "www.secure.fixture."
+qtype = "AAAA"
+description = "AD set in the query (RFC 6840) asks for the AD bit without DO."
+requires = ["ad-passthrough"]
+skip = "needs an `ad` query option in the format (planned)"
+
+[[case]]
+id = "insecure-no-ad"
+qname = "www.example.fixture."
+do = true
+expect = { verdict = "forwarded", flags = { ad = false } }

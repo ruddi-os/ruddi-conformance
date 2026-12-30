@@ -1,0 +1,6 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# The same names as domains.txt, in hosts-file format.
+0.0.0.0 tracker.blocked.fixture
+0.0.0.0 adserver.blocked.fixture
+0.0.0.0 allowed.blocked.fixture
+0.0.0.0 cached.blocked.fixture

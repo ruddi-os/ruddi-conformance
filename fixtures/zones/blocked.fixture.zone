@@ -1,0 +1,27 @@
+; SPDX-License-Identifier: AGPL-3.0-or-later
+; Names that appear in the fixture lists (lists/*.txt), and neighbours that
+; don't. Every name has data upstream, so a blocked answer is always visible.
+$TTL 300
+@                IN SOA ns.blocked.fixture. hostmaster.blocked.fixture. 2026122001 3600 600 86400 60
+@                IN A   11.53.2.1
+; lists/domains.txt (plain domain list)
+tracker          IN A   11.53.2.10
+tracker          IN AAAA 2a0f:53:2::10
+tracker          IN MX  10 tracker
+tracker          IN TXT "tracking"
+sub.tracker      IN A   11.53.2.11
+adserver         IN A   11.53.2.12
+adserver         IN AAAA 2a0f:53:2::12
+; listed, and also the target of cache-warm.example.fixture's CNAME
+cached           IN A   11.53.2.14
+; in lists/domains.txt and lists/allow.txt: the allowlist wins
+allowed          IN A   11.53.2.13
+; not listed
+notlisted        IN A   11.53.2.30
+tracker-not      IN A   11.53.2.31
+; lists/abp.txt: ||abp.blocked.fixture^ blocks the name and everything below it,
+; @@||ok.abp.blocked.fixture^ is an exception
+abp              IN A   11.53.2.40
+x.abp            IN A   11.53.2.41
+y.x.abp          IN A   11.53.2.42
+ok.abp           IN A   11.53.2.43

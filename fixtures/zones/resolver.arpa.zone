@@ -1,0 +1,6 @@
+; SPDX-License-Identifier: AGPL-3.0-or-later
+; DDR (RFC 9462). resolver.arpa must never be forwarded; this upstream answer
+; exists only so that a target that does forward it is caught.
+$TTL 300
+@     IN SOA ns.resolver.arpa. hostmaster.harness.fixture. 2026122001 3600 600 86400 60
+_dns  IN SVCB 1 dot.upstream.harness.fixture. alpn="dot"

@@ -1,0 +1,5 @@
+; SPDX-License-Identifier: AGPL-3.0-or-later
+; Reverse zone for public fixture addresses: these PTR queries should be forwarded.
+$TTL 300
+@        IN SOA ns.harness.fixture. hostmaster.harness.fixture. 2026122001 3600 600 86400 60
+10       IN PTR www.example.fixture.

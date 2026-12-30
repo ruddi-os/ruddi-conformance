@@ -1,0 +1,81 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Conformance environment: the fixture upstream, the reference servers
+# (unbound and dnsmasq) and, with `--profile subject`, RuDDI dnsd, on one
+# isolated network. Every server forwards only to the fixture. DNS ports are
+# published on 127.0.0.1 only.
+#
+#   docker compose -f env/compose.yaml up -d --build
+#   cargo run -p ruddi-conformance -- probe --wait 60
+#   cargo run -p ruddi-conformance -- run
+name: ruddi-conformance
+
+networks:
+  conformance:
+    ipam:
+      config:
+        - subnet: 10.53.0.0/24
+          gateway: 10.53.0.1
+
+services:
+  fixture:
+    build:
+      context: ..
+      dockerfile: env/fixture/Dockerfile
+    image: ruddi-conformance-fixture:dev
+    networks:
+      conformance:
+        ipv4_address: 10.53.0.2
+    ports:
+      - "127.0.0.1:5399:53/udp"
+      - "127.0.0.1:5399:53/tcp"
+      - "127.0.0.1:8053:8053/tcp"
+    volumes:
+      - ../fixtures:/fixtures:ro
+    sysctls:
+      net.ipv4.ip_unprivileged_port_start: "0"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+
+  # RuDDI dnsd, the subject. Not built yet (ruddi-core M3): point
+  # RUDDI_DNSD_IMAGE at an image and start with `--profile subject`.
+  # env/dnsd/ holds the configuration it is expected to read.
+  dnsd:
+    profiles: [subject]
+    image: ${RUDDI_DNSD_IMAGE:-ruddi-dnsd:dev}
+    networks:
+      conformance:
+        ipv4_address: 10.53.0.10
+    ports:
+      - "127.0.0.1:5300:53/udp"
+      - "127.0.0.1:5300:53/tcp"
+    volumes:
+      - ./dnsd:/etc/ruddi:ro
+    depends_on: [fixture]
+
+  unbound:
+    build: ./unbound
+    image: ruddi-conformance-unbound:dev
+    networks:
+      conformance:
+        ipv4_address: 10.53.0.13
+    ports:
+      - "127.0.0.1:5303:53/udp"
+      - "127.0.0.1:5303:53/tcp"
+    volumes:
+      - ../fixtures/lists:/lists:ro
+    depends_on: [fixture]
+
+  dnsmasq:
+    build: ./dnsmasq
+    image: ruddi-conformance-dnsmasq:dev
+    networks:
+      conformance:
+        ipv4_address: 10.53.0.14
+    ports:
+      - "127.0.0.1:5304:53/udp"
+      - "127.0.0.1:5304:53/tcp"
+    volumes:
+      - ../fixtures/lists:/lists:ro
+    cap_add: [NET_ADMIN]
+    depends_on: [fixture]

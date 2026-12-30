@@ -1,0 +1,41 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Targets as started by env/compose.yaml, seen from the host running the harness.
+# Capabilities describe each server *as configured in env/*, not the product's
+# full feature set. Keep them in step with env/README.md.
+format = 1
+
+[oracle]
+address = "127.0.0.1:5399"
+control = "127.0.0.1:8053"
+
+[[target]]
+name = "dnsd"
+role = "subject"
+address = "127.0.0.1:5300"
+egress = "10.53.0.10"
+product = "RuDDI dnsd"
+capabilities = [
+  "blocklist", "abp-lists", "allowlist", "cname-inspection", "ede",
+  "special-domains", "local-zone", "dotless-local", "private-ptr-local",
+  "rebinding-protection", "ecs-strip", "ad-passthrough", "tcp",
+]
+notes = "Not built yet (ruddi-core M3). Start it with `docker compose --profile subject up`."
+
+[[target]]
+name = "unbound"
+role = "reference"
+address = "127.0.0.1:5303"
+egress = "10.53.0.13"
+product = "unbound (Ubuntu 24.04 package)"
+capabilities = ["blocklist", "blocklist-subdomains", "allowlist", "local-zone", "private-ptr-local", "tcp"]
+
+[[target]]
+name = "dnsmasq"
+role = "reference"
+address = "127.0.0.1:5304"
+egress = "10.53.0.14"
+product = "dnsmasq (Ubuntu 24.04 package)"
+capabilities = [
+  "blocklist", "blocklist-subdomains", "allowlist", "local-zone", "dotless-local",
+  "private-ptr-local", "rebinding-protection", "tcp",
+]

@@ -1,0 +1,7 @@
+; SPDX-License-Identifier: AGPL-3.0-or-later
+; ".test" is a special-use TLD (RFC 6761). Several resolvers answer it locally
+; with NXDOMAIN instead of forwarding; this upstream data makes the difference
+; visible (local-names.toml, case special-use-test-tld).
+$TTL 300
+@            IN SOA ns.harness.fixture. hostmaster.harness.fixture. 2026122001 3600 600 86400 60
+www.example  IN A   11.53.0.10

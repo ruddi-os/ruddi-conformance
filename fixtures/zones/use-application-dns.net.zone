@@ -1,0 +1,6 @@
+; SPDX-License-Identifier: AGPL-3.0-or-later
+; Firefox's DoH canary. Upstream it exists; a filtering resolver must answer
+; NXDOMAIN itself so Firefox keeps using the network's resolver.
+$TTL 300
+@  IN SOA ns.use-application-dns.net. hostmaster.harness.fixture. 2026122001 3600 600 86400 60
+@  IN A   11.53.0.99

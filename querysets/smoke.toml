@@ -1,0 +1,118 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+format = 1
+id = "smoke"
+title = "Plain forwarding: every answer equals the upstream's"
+description = """
+Names that are not filtered must come back exactly as the upstream answers
+them: same RCODE, same records (TTL aside), CNAME chains included. These cases
+need no special feature, so every target takes part.
+"""
+tags = ["forwarding"]
+spec = ["plan 5.1 step 8 (upstream)"]
+
+[defaults]
+compare = ["verdict", "rcode", "answer", "flags.ra"]
+
+[[case]]
+id = "a"
+qname = "www.example.fixture."
+expect = { verdict = "forwarded", answer = ["www.example.fixture. A 11.53.0.10"], flags = { ra = true } }
+
+[[case]]
+id = "aaaa"
+qname = "www.example.fixture."
+qtype = "AAAA"
+expect = { verdict = "forwarded", answer = ["AAAA 2a0f:53::10"] }
+
+[[case]]
+id = "aaaa-nodata"
+qname = "v4only.example.fixture."
+qtype = "AAAA"
+description = "The name exists but has no AAAA record: NOERROR with an empty answer."
+expect = { verdict = "forwarded", rcode = "NOERROR", answer = [] }
+
+[[case]]
+id = "nxdomain"
+qname = "does-not-exist.example.fixture."
+expect = { verdict = "forwarded", rcode = "NXDOMAIN" }
+
+[[case]]
+id = "multiple-a"
+qname = "multi.example.fixture."
+expect = { answer = ["A 11.53.0.21", "A 11.53.0.22", "A 11.53.0.23"] }
+
+[[case]]
+id = "mx"
+qname = "example.fixture."
+qtype = "MX"
+expect = { verdict = "forwarded", answer = ["MX 10 mail.example.fixture."] }
+
+[[case]]
+id = "txt"
+qname = "txt.example.fixture."
+qtype = "TXT"
+expect = { verdict = "forwarded" }
+
+[[case]]
+id = "srv"
+qname = "_sip._udp.example.fixture."
+qtype = "SRV"
+expect = { verdict = "forwarded", answer = ["SRV 10 60 5060 sip.example.fixture."] }
+
+[[case]]
+id = "cname-in-zone"
+qname = "alias.example.fixture."
+expect = { verdict = "forwarded", answer = ["alias.example.fixture. CNAME www.example.fixture.", "www.example.fixture. A 11.53.0.10"] }
+
+[[case]]
+id = "cname-other-zone"
+qname = "cdn.example.fixture."
+expect = { verdict = "forwarded", answer_contains = ["cdn.example.fixture. CNAME edge.cdn.fixture.", "edge.cdn.fixture. A 11.53.1.20"] }
+
+[[case]]
+id = "cname-chain"
+qname = "chain1.example.fixture."
+expect = { verdict = "forwarded", answer_contains = ["chain3.example.fixture. A 11.53.0.30"] }
+
+[[case]]
+id = "wildcard-fresh"
+qname = "{nonce}.wild.example.fixture."
+description = "A name no cache has seen: proves the target really asks upstream."
+compare = ["verdict", "rcode", "answer", "upstream"]
+expect = { verdict = "forwarded", answer = ["{nonce}.wild.example.fixture. A 11.53.0.80"], upstream = "forwarded" }
+
+[[case]]
+id = "mixed-case"
+qname = "WwW.ExAmPlE.FiXtUrE."
+description = "Names are case-insensitive (answers are compared in lower case)."
+expect = { verdict = "forwarded", answer = ["A 11.53.0.10"] }
+
+[[case]]
+id = "public-ptr"
+qname = "10.0.53.11.in-addr.arpa."
+qtype = "PTR"
+description = "Reverse lookups for public addresses are forwarded."
+expect = { verdict = "forwarded", answer = ["PTR www.example.fixture."] }
+
+[[case]]
+id = "tcp"
+qname = "www.example.fixture."
+transport = "tcp"
+expect = { verdict = "forwarded", answer = ["A 11.53.0.10"] }
+
+[[case]]
+id = "no-edns"
+qname = "www.example.fixture."
+edns = false
+description = "A client without EDNS still gets a normal answer."
+expect = { verdict = "forwarded", answer = ["A 11.53.0.10"] }
+
+[[case]]
+id = "no-rd"
+qname = "www.example.fixture."
+rd = false
+description = """
+A query without RD. Forwarders differ here (answer from cache, refuse, or
+forward anyway); recorded for comparison only, no expectation yet.
+"""
+compare = ["verdict", "rcode"]

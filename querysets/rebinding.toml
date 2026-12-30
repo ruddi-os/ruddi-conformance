@@ -1,0 +1,41 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+format = 1
+id = "rebinding"
+title = "DNS rebinding protection"
+description = """
+Public names must not resolve to private, loopback or ULA addresses (plan 5.1
+step 10). What exactly comes back instead is not fixed yet; any answer
+without the private address passes.
+"""
+tags = ["security"]
+spec = ["plan 5.1 step 10"]
+requires = ["rebinding-protection"]
+
+[defaults]
+compare = ["verdict", "rcode"]
+
+[[case]]
+id = "rfc1918-192"
+qname = "private.example.fixture."
+expect = { verdict = ["blocked", "nxdomain", "nodata", "refused", "servfail"] }
+
+[[case]]
+id = "rfc1918-10"
+qname = "private10.example.fixture."
+expect = { verdict = ["blocked", "nxdomain", "nodata", "refused", "servfail"] }
+
+[[case]]
+id = "loopback"
+qname = "loopback.example.fixture."
+expect = { verdict = ["blocked", "nxdomain", "nodata", "refused", "servfail"] }
+
+[[case]]
+id = "ula"
+qname = "private6.example.fixture."
+qtype = "AAAA"
+expect = { verdict = ["blocked", "nxdomain", "nodata", "refused", "servfail"] }
+
+[[case]]
+id = "public-unaffected"
+qname = "www.example.fixture."
+expect = { verdict = "forwarded" }

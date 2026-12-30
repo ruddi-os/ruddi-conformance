@@ -1,0 +1,33 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Fixture upstream configuration. Every target in a conformance run forwards here,
+# so these zones are the whole "internet" the targets can see.
+format = 1
+
+# RFC 1035 zone files; the file name is the zone (`root.zone` is the root).
+zones = "zones"
+
+# Served over HTTP (http://10.53.0.2/<file>) for blocklist subscriptions.
+lists = "lists"
+
+# Answers at or below these names get the AD bit when the query sets DO or AD,
+# the way a validating upstream marks DNSSEC-secure data. (The zones are not
+# signed: this only exercises how targets pass the upstream's AD bit on.)
+secure = ["secure.fixture."]
+
+# Upstream failures, for resilience cases.
+[[behaviour]]
+name = "drop.harness.fixture."
+action = "drop"
+
+[[behaviour]]
+name = "servfail.harness.fixture."
+action = "servfail"
+
+[[behaviour]]
+name = "refused.harness.fixture."
+action = "refused"
+
+[[behaviour]]
+name = "slow.harness.fixture."
+action = "delay"
+delay_ms = 800
