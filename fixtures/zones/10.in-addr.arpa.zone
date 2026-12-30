@@ -1,0 +1,4 @@
+; SPDX-License-Identifier: AGPL-3.0-or-later
+$TTL 300
+@        IN SOA ns.harness.fixture. hostmaster.harness.fixture. 2026122001 3600 600 86400 60
+5.0.0    IN PTR leaked-ptr.example.fixture.

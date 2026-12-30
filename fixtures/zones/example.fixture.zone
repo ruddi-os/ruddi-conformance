@@ -1,0 +1,50 @@
+; SPDX-License-Identifier: AGPL-3.0-or-later
+; An ordinary site with every kind of answer a client meets.
+$TTL 300
+@            IN SOA ns.example.fixture. hostmaster.example.fixture. 2026122001 3600 600 86400 60
+@            IN NS  ns
+@            IN A   11.53.0.1
+ns           IN A   11.53.0.2
+www          IN A   11.53.0.10
+www          IN AAAA 2a0f:53::10
+v4only       IN A   11.53.0.11
+multi        IN A   11.53.0.21
+multi        IN A   11.53.0.22
+multi        IN A   11.53.0.23
+@            IN MX  10 mail
+mail         IN A   11.53.0.25
+txt          IN TXT "v=conformance1" "second string"
+_sip._udp    IN SRV 10 60 5060 sip
+sip          IN A   11.53.0.26
+shortttl 5   IN A   11.53.0.27
+; CNAME chains, inside the zone and to another zone.
+alias        IN CNAME www
+cdn          IN CNAME edge.cdn.fixture.
+chain1       IN CNAME chain2
+chain2       IN CNAME chain3
+chain3       IN A     11.53.0.30
+; CNAME cloaking: first-party names that point at listed trackers.
+metrics      IN CNAME tracker.blocked.fixture.
+deep-cloak   IN CNAME hop1
+hop1         IN CNAME hop2
+hop2         IN CNAME adserver.blocked.fixture.
+clean-cname  IN CNAME notlisted.blocked.fixture.
+; Puts a listed name into a cache through a CNAME chain (blocking.toml).
+cache-warm   IN CNAME cached.blocked.fixture.
+; Wildcard, used with {nonce} labels so caches never answer.
+*.wild       IN A   11.53.0.80
+*.wild       IN AAAA 2a0f:53::80
+; Private and special addresses in public names (DNS rebinding).
+private      IN A   192.168.1.50
+private10    IN A   10.0.0.5
+loopback     IN A   127.0.0.1
+mixed        IN A   11.53.0.60
+mixed        IN A   192.168.1.60
+private6     IN AAAA fd00::50
+; A TXT RRset larger than 1232 bytes: truncated over UDP.
+big          IN TXT "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+big          IN TXT "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+big          IN TXT "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+big          IN TXT "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+big          IN TXT "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+big          IN TXT "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"

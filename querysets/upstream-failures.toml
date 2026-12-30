@@ -1,0 +1,39 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+format = 1
+id = "upstream-failures"
+title = "When the upstream fails"
+description = """
+The fixture fails on purpose under drop/servfail/refused.harness.fixture and
+answers slowly under slow.harness.fixture (fixtures/fixture.toml). Names carry a
+nonce so no cached or stale answer exists.
+"""
+tags = ["resilience"]
+spec = ["plan 5.1 step 8 (upstreams)"]
+
+[defaults]
+compare = ["verdict", "rcode"]
+
+[[case]]
+id = "servfail"
+qname = "{nonce}.servfail.harness.fixture."
+expect = { verdict = "servfail" }
+
+[[case]]
+id = "refused"
+qname = "{nonce}.refused.harness.fixture."
+description = "An upstream REFUSED is not passed on as REFUSED (that would mean our ACL refused)."
+expect = { verdict = "servfail" }
+
+[[case]]
+id = "timeout"
+qname = "{nonce}.drop.harness.fixture."
+timeout_ms = 12000
+description = "The upstream never answers: the client gets SERVFAIL, not silence."
+expect = { verdict = "servfail" }
+
+[[case]]
+id = "slow"
+qname = "{nonce}.slow.harness.fixture."
+timeout_ms = 5000
+description = "An answer that takes 800 ms still arrives."
+expect = { verdict = "forwarded", answer = ["A 11.53.0.57"] }

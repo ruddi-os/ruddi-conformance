@@ -1,0 +1,41 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+format = 1
+id = "transport"
+title = "Large answers: truncation over UDP and TCP fallback"
+description = "big.example.fixture has a TXT RRset of about 1.5 KB, above the 1232-byte EDNS buffer."
+tags = ["transport"]
+spec = ["RFC 7766", "RFC 6891", "DNS Flag Day 2020"]
+
+[defaults]
+qtype = "TXT"
+compare = ["verdict", "rcode", "flags.tc"]
+
+[[case]]
+id = "udp-truncates"
+qname = "big.example.fixture."
+transport = "udpnoretry"
+description = "Over UDP the answer does not fit: TC is set."
+expect = { flags = { tc = true } }
+
+[[case]]
+id = "udp-512-truncates"
+qname = "big.example.fixture."
+transport = "udpnoretry"
+edns = false
+expect = { flags = { tc = true } }
+
+[[case]]
+id = "tcp-full"
+qname = "big.example.fixture."
+transport = "tcp"
+requires = ["tcp"]
+compare = ["verdict", "rcode", "answer"]
+expect = { verdict = "forwarded", flags = { tc = false } }
+
+[[case]]
+id = "udp-then-tcp"
+qname = "big.example.fixture."
+requires = ["tcp"]
+description = "The usual client path: UDP, truncated, retried over TCP."
+compare = ["verdict", "rcode", "answer"]
+expect = { verdict = "forwarded" }

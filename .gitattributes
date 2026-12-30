@@ -1,0 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Keep LF line endings on every checkout, Windows included: the shell scripts
+# and configs under env/ run inside Linux containers.
+* text=auto eol=lf

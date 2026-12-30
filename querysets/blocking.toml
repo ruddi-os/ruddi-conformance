@@ -1,0 +1,122 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+format = 1
+id = "blocking"
+title = "Blocking names from a plain domain list"
+description = """
+The targets subscribe to fixtures/lists/domains.txt. RuDDI answers a blocked
+name with the null address (0.0.0.0 / ::), a 2 second TTL and an Extended DNS
+Error, as in plan section 5.1 step 11 with the default "null" response mode.
+
+Plain domain lists match exact names; a listed name's
+subdomains are blocked only by ABP-style rules (see abp.toml). This follows
+the plan's list formats and is the default to confirm with ruddi-core.
+"""
+tags = ["blocking"]
+spec = ["plan 5.1 steps 4 and 11 (short block TTL, EDE)", "RFC 8914"]
+requires = ["blocklist"]
+
+[defaults]
+compare = ["verdict", "rcode", "answer", "ede"]
+
+[[case]]
+id = "listed-a"
+qname = "tracker.blocked.fixture."
+expect = { verdict = "blocked", rcode = "NOERROR", answer = ["A 0.0.0.0"], ttl_max = 2, ede_any_of = [15, 17] }
+known = [
+  { target = "unbound", fields = ["ede"], reason = "unbound (as configured) sends no EDE for local-zone blocks" },
+  { target = "dnsmasq", fields = ["ede"], reason = "dnsmasq has no EDE for address= blocks" },
+]
+
+[[case]]
+id = "listed-aaaa"
+qname = "tracker.blocked.fixture."
+qtype = "AAAA"
+expect = { verdict = "blocked", answer = ["AAAA ::"], ttl_max = 2, ede_any_of = [15, 17] }
+known = [
+  { target = "unbound", fields = ["ede"], reason = "unbound (as configured) sends no EDE for local-zone blocks" },
+  { target = "dnsmasq", fields = ["ede"], reason = "dnsmasq has no EDE for address= blocks" },
+]
+
+[[case]]
+id = "listed-second-name"
+qname = "adserver.blocked.fixture."
+expect = { verdict = "blocked", answer = ["A 0.0.0.0"] }
+
+[[case]]
+id = "listed-mx"
+qname = "tracker.blocked.fixture."
+qtype = "MX"
+description = "A blocked name has no data of other types either: NODATA, with the EDE."
+expect = { verdict = ["blocked", "nodata"], rcode = "NOERROR", answer = [], ede_any_of = [15, 17] }
+
+[[case]]
+id = "listed-txt"
+qname = "tracker.blocked.fixture."
+qtype = "TXT"
+expect = { verdict = ["blocked", "nodata"], answer = [], ede_any_of = [15, 17] }
+
+[[case]]
+id = "listed-mixed-case"
+qname = "TrAcKeR.Blocked.FIXTURE."
+expect = { verdict = "blocked", answer = ["A 0.0.0.0"] }
+
+[[case]]
+id = "subdomain-of-listed"
+qname = "sub.tracker.blocked.fixture."
+description = "Plain lists match exact names: a subdomain of a listed name is not blocked."
+expect = { verdict = "forwarded" }
+
+[[case]]
+id = "parent-of-listed"
+qname = "blocked.fixture."
+expect = { verdict = "forwarded" }
+
+[[case]]
+id = "sibling-not-listed"
+qname = "notlisted.blocked.fixture."
+expect = { verdict = "forwarded" }
+
+[[case]]
+id = "prefix-not-listed"
+qname = "tracker-not.blocked.fixture."
+description = "A name that merely starts like a listed one."
+expect = { verdict = "forwarded" }
+
+[[case]]
+id = "listed-tcp"
+qname = "tracker.blocked.fixture."
+transport = "tcp"
+expect = { verdict = "blocked", answer = ["A 0.0.0.0"] }
+
+[[case]]
+id = "listed-not-forwarded"
+qname = "adserver.blocked.fixture."
+qtype = "AAAA"
+description = "A blocked query is answered locally and never sent upstream."
+compare = ["verdict", "upstream"]
+expect = { verdict = "blocked", upstream = "none" }
+
+# The next two cases run in this order on purpose.
+[[case]]
+id = "cname-warms-cache"
+qname = "cache-warm.example.fixture."
+description = """
+cache-warm.example.fixture is a CNAME to the listed cached.blocked.fixture.
+A resolver without CNAME inspection answers the whole chain, and may cache the
+listed name's address on the way. No expectation here; see the next case.
+"""
+compare = ["verdict", "rcode"]
+
+[[case]]
+id = "listed-after-cname-answer"
+qname = "cached.blocked.fixture."
+description = """
+Asked right after the previous case: the listed name must still be blocked
+even if its address arrived in an earlier CNAME answer. Cached entries carry
+their verdict (plan 5.1 step 7).
+"""
+expect = { verdict = "blocked", answer = ["A 0.0.0.0"] }
+known = [
+  { target = "unbound", fields = ["ede"], reason = "unbound (as configured) sends no EDE for local-zone blocks" },
+  { target = "dnsmasq", fields = ["ede"], reason = "dnsmasq has no EDE for address= blocks" },
+]

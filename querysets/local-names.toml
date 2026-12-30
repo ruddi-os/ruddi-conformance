@@ -1,0 +1,51 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+format = 1
+id = "local-names"
+title = "Local names never leak upstream"
+description = """
+Dotless names are never forwarded, and reverse lookups for private address
+ranges are answered locally unless a conditional forwarder covers them
+(plan 5.1 step 5). The fixture serves
+answers for these names, so a leak shows up as verdict `forwarded`.
+"""
+tags = ["privacy"]
+spec = ["plan 5.1 step 5 (dotless names, private PTR)"]
+
+[defaults]
+compare = ["verdict", "rcode", "upstream"]
+
+[[case]]
+id = "dotless-a"
+qname = "printer."
+requires = ["dotless-local"]
+expect = { verdict = ["nxdomain", "nodata"], upstream = "none" }
+
+[[case]]
+id = "dotless-aaaa"
+qname = "nas."
+qtype = "AAAA"
+requires = ["dotless-local"]
+expect = { verdict = ["nxdomain", "nodata"], upstream = "none" }
+
+[[case]]
+id = "private-ptr-192-168"
+qname = "50.1.168.192.in-addr.arpa."
+qtype = "PTR"
+requires = ["private-ptr-local"]
+expect = { verdict = ["nxdomain", "nodata"], upstream = "none" }
+
+[[case]]
+id = "private-ptr-10"
+qname = "5.0.0.10.in-addr.arpa."
+qtype = "PTR"
+requires = ["private-ptr-local"]
+expect = { verdict = ["nxdomain", "nodata"], upstream = "none" }
+
+[[case]]
+id = "special-use-test-tld"
+qname = "www.example.test."
+description = """
+.test is a special-use TLD (RFC 6761) that resolvers may answer locally. The
+fixture serves it, so a forwarding target shows `forwarded`. RuDDI's behaviour
+is not decided yet: recorded for comparison only.
+"""

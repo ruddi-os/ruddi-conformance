@@ -1,0 +1,5 @@
+; SPDX-License-Identifier: AGPL-3.0-or-later
+; Marked secure in fixture.toml: answers carry AD when the query asks (DO or AD).
+$TTL 300
+@    IN SOA ns.secure.fixture. hostmaster.secure.fixture. 2026122001 3600 600 86400 60
+www  IN A   11.53.0.120

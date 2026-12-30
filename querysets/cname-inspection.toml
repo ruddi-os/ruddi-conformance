@@ -1,0 +1,37 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+format = 1
+id = "cname-inspection"
+title = "CNAME cloaking: a listed name anywhere in the CNAME chain blocks the answer"
+description = """
+metrics.example.fixture is a first-party name whose CNAME points at the listed
+tracker.blocked.fixture. RuDDI walks the whole chain (depth cap 16) and blocks
+the answer if any target is listed (plan 5.1 step 9).
+"""
+tags = ["blocking", "cname"]
+spec = ["plan 5.1 step 9"]
+requires = ["blocklist", "cname-inspection"]
+
+[defaults]
+compare = ["verdict", "rcode"]
+
+[[case]]
+id = "one-hop"
+qname = "metrics.example.fixture."
+expect = { verdict = "blocked", ede_any_of = [15, 17] }
+
+[[case]]
+id = "three-hops"
+qname = "deep-cloak.example.fixture."
+expect = { verdict = "blocked" }
+
+[[case]]
+id = "aaaa"
+qname = "metrics.example.fixture."
+qtype = "AAAA"
+expect = { verdict = "blocked" }
+
+[[case]]
+id = "clean-chain"
+qname = "clean-cname.example.fixture."
+description = "A CNAME to a name that is not listed is answered normally."
+expect = { verdict = "forwarded" }

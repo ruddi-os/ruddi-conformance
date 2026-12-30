@@ -1,0 +1,33 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+format = 1
+id = "abp"
+title = "ABP-style list rules: ||name^ and @@ exceptions"
+description = "The targets subscribe to fixtures/lists/abp.txt."
+tags = ["blocking"]
+spec = ["plan 5.1 (blocklists: ABP-style subset)"]
+requires = ["blocklist", "abp-lists"]
+
+[defaults]
+compare = ["verdict", "rcode", "answer"]
+
+[[case]]
+id = "rule-name"
+qname = "abp.blocked.fixture."
+expect = { verdict = "blocked" }
+
+[[case]]
+id = "rule-subdomain"
+qname = "x.abp.blocked.fixture."
+description = "||name^ also blocks every name below it."
+expect = { verdict = "blocked" }
+
+[[case]]
+id = "rule-deep-subdomain"
+qname = "y.x.abp.blocked.fixture."
+expect = { verdict = "blocked" }
+
+[[case]]
+id = "exception"
+qname = "ok.abp.blocked.fixture."
+description = "@@||name^ exempts the name from the block rule above it."
+expect = { verdict = "forwarded" }

@@ -1,0 +1,31 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+[package]
+name = "ruddi-conformance"
+description = "Differential DNS conformance harness: RuDDI dnsd against black-box reference servers"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "ruddi-conformance"
+path = "src/main.rs"
+
+[dependencies]
+ruddi-conformance-format = { path = "../format" }
+hickory-proto.workspace = true
+critical-section.workspace = true
+tokio.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+anyhow.workspace = true
+clap.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+
+[dev-dependencies]
+ruddi-fixture-dns = { path = "../fixture-dns" }
+
+[lints]
+workspace = true

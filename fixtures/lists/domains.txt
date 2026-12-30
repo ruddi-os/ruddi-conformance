@@ -1,0 +1,6 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Fixture blocklist, plain domain format (one name per line).
+tracker.blocked.fixture
+adserver.blocked.fixture
+allowed.blocked.fixture
+cached.blocked.fixture
